@@ -8,23 +8,23 @@ function calculateProgress(orderedProduct, orderTime) {
   const currentDate = new Date();
   const deliveryDate = new Date(orderedProduct.estimatedDeliveryTime);
   const orderDate = new Date(orderTime);
-  
+
   // Calculate total time from order to delivery (in milliseconds)
   const totalTime = deliveryDate.getTime() - orderDate.getTime();
-  
+
   // Calculate elapsed time from order to now
   const elapsedTime = currentDate.getTime() - orderDate.getTime();
-  
+
   // Calculate percentage (0 to 100)
   let percentage = (elapsedTime / totalTime) * 100;
-  
+
   // Clamp percentage between 0 and 100
   percentage = Math.max(0, Math.min(100, percentage));
-  
+
   // Determine current status based on percentage
   let status = 'preparing';
   let statusText = 'Preparing';
-  
+
   if (percentage <= 25) {
     status = 'preparing';
     statusText = 'Preparing';
@@ -35,14 +35,14 @@ function calculateProgress(orderedProduct, orderTime) {
     status = 'delivered';
     statusText = 'Delivered';
   }
-  
+
   // If current date is past delivery date, mark as delivered
   if (currentDate >= deliveryDate) {
     percentage = 100;
     status = 'delivered';
     statusText = 'Delivered';
   }
-  
+
   return {
     percentage: Math.round(percentage),
     status: status,
@@ -78,12 +78,12 @@ if (!order) {
   `;
 } else {
   console.log(order);
-  
+
   // Find the specific product within the order using the productId from the URL
   const orderedProduct = order.products.find(
     (product) => product.productId === productId
   );
-  
+
   // Error handling - check if product exists in the order
   if (!orderedProduct) {
     console.error('Product not found in order:', productId);
@@ -100,11 +100,11 @@ if (!order) {
   } else {
     // Get the general product details (name, image) using the found productId
     const matchingProduct = getProduct(productId);
-    
+
     // Debug logging
     console.log('Ordered product:', orderedProduct);
     console.log('Matching product:', matchingProduct);
-    
+
     // Error handling - check if product details exist
     if (!matchingProduct) {
       console.error('Product details not found:', productId);
@@ -121,7 +121,7 @@ if (!order) {
     } else {
       // Calculate dynamic progress
       const progress = calculateProgress(orderedProduct, order.orderTime);
-      
+
       // Format the delivery date for a better user experience
       const deliveryDate = new Date(orderedProduct.estimatedDeliveryTime);
       const deliveryDateString = deliveryDate.toLocaleDateString('en-US', {
@@ -129,7 +129,7 @@ if (!order) {
         month: 'long',
         day: 'numeric'
       });
-      
+
       // Generate the final HTML for the tracking page with dynamic progress
       const trackingHtml = `
         <div class="order-tracking">
@@ -149,10 +149,10 @@ if (!order) {
             Quantity: ${orderedProduct.quantity}
           </div>
           
-          ${matchingProduct.image ? 
-            `<img class="product-image" src="${matchingProduct.image}" alt="${matchingProduct.name || 'Product'}">` : 
-            `<div class="product-image-placeholder">Image not available</div>`
-          }
+          ${matchingProduct.image ?
+          `<img class="product-image" src="${matchingProduct.image}" alt="${matchingProduct.name || 'Product'}">` :
+          `<div class="product-image-placeholder">Image not available</div>`
+        }
           
           <div class="progress-labels-container">
             <div class="progress-label ${progress.status === 'preparing' ? 'current-status' : ''}">
@@ -170,56 +170,12 @@ if (!order) {
             <div class="progress-bar" style="width: ${progress.percentage}%"></div>
           </div>
           
-          ${progress.daysRemaining > 0 ? 
-            `<div class="delivery-info">
+          ${progress.daysRemaining > 0 ?
+          `<div class="delivery-info">
               ${progress.daysRemaining} ${progress.daysRemaining === 1 ? 'day' : 'days'} remaining
-            </div>` : 
-            ''
-          }
-        </div>
-      `;
-      
-      // Place the generated HTML into the page (using .js-main instead of .js-order-tracking)
-      document.querySelector('.js-main').innerHTML = trackingHtml;
-    }
-  }
-}
-
-// Update the header
-document.querySelector('.amazon-header').innerHTML = `
-  <div class="amazon-header-left-section">
-    <a href="amazon.html" class="header-link">
-      <img class="amazon-logo" src="images/amazon-logo-white.png" alt="Amazon Logo">
-      <img class="amazon-mobile-logo" src="images/amazon-mobile-logo-white.png" alt="Amazon Mobile Logo">
-    </a>
-  </div>
-  
-  <div class="amazon-header-middle-section">
-    <input class="search-bar" type="text" placeholder="Search">
-    
-    <button class="search-button">
-      <img class="search-icon" src="images/icons/search-icon.png" alt="Search">
-    </button>
-  </div>
-  
-  <div class="amazon-header-right-section">
-    <a class="orders-link header-link" href="orders.html">
-      <span class="returns-text">Returns</span>
-      <span class="orders-text">& Orders</span>
-    </a>
-    
-    <a class="cart-link header-link" href="checkout.html">
-      <img class="cart-icon" src="images/icons/cart-icon.png" alt="Cart">
-      <div class="cart-quantity">${calculateCartQuantity()}</div>
-      <div class="cart-text">Cart</div>
-    </a>
-  </div>
-`;
-/*
-LINE-BY-LINE EXPLANATION:
-
-Line 1-3: Import statements
-- Import the orders array from orders.js file
+            </div>` :
+          ''
+        }
 - Import getProduct function and loadProductsFetch function from products.js
 - Import calculateCartQuantity function from cart.js
 
